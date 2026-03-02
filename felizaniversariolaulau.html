@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Aniversário · Amiga</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+            background: #fef9f0;  /* tom suave */
+            color: #2d2d2d;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Cabeçalho com nome e saudação */
+        header {
+            text-align: center;
+            padding: 50px 20px 30px;
+            background: linear-gradient(145deg, #f8bbd0, #f48fb1);
+            color: #3e1f2f;
+            border-radius: 0 0 50px 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 3.2rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 0 #ffe0f0;
+        }
+
+        header .birthday {
+            font-size: 1.6rem;
+            margin-top: 10px;
+            font-style: italic;
+            background: rgba(255,255,240,0.5);
+            display: inline-block;
+            padding: 8px 25px;
+            border-radius: 40px;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Card da mensagem especial */
+        .message-card {
+            background: #ffffffdd;
+            backdrop-filter: blur(6px);
+            border-radius: 40px;
+            padding: 35px 30px;
+            margin: 30px auto 50px;
+            max-width: 850px;
+            box-shadow: 0 20px 30px -10px rgba(244, 143, 177, 0.4);
+            border: 2px solid #ffcdd4;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .message-card:hover {
+            transform: scale(1.02);
+        }
+
+        .message-card p {
+            font-size: 1.35rem;
+            color: #3e2c2c;
+            white-space: pre-line;  /* respeita as quebras de linha */
+            font-family: 'Georgia', serif;
+            line-height: 1.8;
+            word-break: break-word;
+        }
+
+        .message-card .heart {
+            font-size: 2.5rem;
+            display: block;
+            margin-top: 20px;
+            color: #e63946;
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* Galeria de fotos */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 25px;
+            margin: 50px 0 70px;
+        }
+
+        .gallery-item {
+            position: relative;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 15px 25px -8px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            aspect-ratio: 1 / 1;  /* quadrado, mas pode mudar */
+            border: 4px solid white;
+        }
+
+        .gallery-item:hover {
+            transform: translateY(-10px) rotate(1deg);
+            box-shadow: 0 25px 35px -5px #f06292;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.6s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.1);
+        }
+
+        /* Lightbox (modal) */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(25, 10, 20, 0.95);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 20px;
+            backdrop-filter: blur(5px);
+        }
+
+        .lightbox.active {
+            display: flex;
+        }
+
+        .lightbox-content {
+            max-width: 90%;
+            max-height: 80%;
+            object-fit: contain;
+            border-radius: 24px;
+            box-shadow: 0 10px 40px rgba(255, 200, 220, 0.3);
+            border: 4px solid #ffb6c1;
+        }
+
+        .lightbox-caption {
+            color: #fff0f5;
+            margin-top: 20px;
+            font-size: 1.3rem;
+            text-align: center;
+            max-width: 80%;
+            background: rgba(0,0,0,0.3);
+            padding: 8px 25px;
+            border-radius: 40px;
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: 30px;
+            right: 40px;
+            font-size: 50px;
+            color: #ffccd5;
+            cursor: pointer;
+            transition: 0.2s;
+            text-shadow: 0 0 10px hotpink;
+        }
+
+        .lightbox-close:hover {
+            color: white;
+            transform: scale(1.2);
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 50px;
+            color: #ffb3c6;
+            cursor: pointer;
+            padding: 20px;
+            user-select: none;
+            transition: 0.2s;
+            text-shadow: 0 0 10px #ff69b4;
+        }
+
+        .lightbox-nav:hover {
+            color: white;
+            transform: translateY(-50%) scale(1.2);
+        }
+
+        .lightbox-nav.prev {
+            left: 20px;
+        }
+
+        .lightbox-nav.next {
+            right: 20px;
+        }
+
+        /* Rodapé */
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            background: #ffe4ec;
+            color: #6d3b4f;
+            font-size: 1.1rem;
+            border-top: 3px solid #f9b8c4;
+            margin-top: 30px;
+        }
+
+        /* Ajustes para celular */
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 2.4rem;
+            }
+            .message-card p {
+                font-size: 1.1rem;
+            }
+            .lightbox-nav {
+                font-size: 35px;
+                padding: 10px;
+            }
+            .lightbox-close {
+                top: 20px;
+                right: 20px;
+                font-size: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Laurenzetti</h1>
+        <div class="birthday">🎂 Feliz Aniversário! 🎉</div>
+    </header>
+
+    <main class="container">
+        <!-- Mensagem especial (a sua legenda) -->
+        <div class="message-card">
+            <p>
+                feliz aniversario minha amiga,<br>
+                te desejo tudo de bom e que vc continue sendo<br>
+                essa pessoa maravilhosa que vc é,<br>
+                nunca imaginei que um dia eu estaria compartilhando sentimentos com vc,<br>
+                alegria, tristeza, ansiedade, medo<br>
+                mas o importante é que nossa amizade rompeu varias barreiras<br>
+                e isso foi importante para o nosso crescimento,<br>
+                me desculpa por ser um presente tão simples<br>
+                mas é de coração,<br>
+                muito obrigado por tudo.
+            </p>
+            <span class="heart">❤️</span>
+        </div>
+
+        <!-- Galeria de fotos (substitua pelas fotos da sua amiga) -->
+        <div class="gallery" id="gallery"></div>
+    </main>
+
+    <footer>
+        <p>Com carinho, para você 🌷</p>
+    </footer>
+
+    <!-- Lightbox (ampliação das fotos) -->
+    <div class="lightbox" id="lightbox">
+        <span class="lightbox-close" id="close-lightbox">&times;</span>
+        <span class="lightbox-nav prev" id="prev-image">&#10094;</span>
+        <span class="lightbox-nav next" id="next-image">&#10095;</span>
+        <img class="lightbox-content" id="lightbox-img" src="" alt="Foto">
+        <div class="lightbox-caption" id="lightbox-caption"></div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== FOTOS DA SUA AMIGA ==========
+            // Substitua os exemplos pelos caminhos das fotos reais.
+            // Você pode colocar quantas fotos quiser, no formato:
+            // { src: "caminho/ou/url", caption: "legenda curta (opcional)" }
+            const fotos = [
+                {
+                    src: "image6.png",
+                    caption: "Momento especial ✨"
+                },
+                {
+                    src: "image1.png",
+                    caption: "Alegria"
+                },
+                {
+                    src: "image2.png",
+                    caption: "Amizade"
+                },
+                {
+                    src: "image3.png",
+                    caption: "Sorriso"
+                },
+                {
+                    src: "image4.png",
+                    caption: "Beleza"
+                },
+                {
+                    src: "image5.png",
+                    caption: "Momento"
+                }
+            ];
+
+            // ========== CONSTRUIR GALERIA ==========
+            const galleryEl = document.getElementById('gallery');
+            
+            fotos.forEach((foto, index) => {
+                const item = document.createElement('div');
+                item.className = 'gallery-item';
+                item.setAttribute('data-index', index);
+                
+                const img = document.createElement('img');
+                img.src = foto.src;
+                img.alt = foto.caption || 'Foto';
+                img.loading = 'lazy';
+                
+                item.appendChild(img);
+                galleryEl.appendChild(item);
+            });
+
+            // ========== LIGHTBOX ==========
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const lightboxCaption = document.getElementById('lightbox-caption');
+            const closeBtn = document.getElementById('close-lightbox');
+            const prevBtn = document.getElementById('prev-image');
+            const nextBtn = document.getElementById('next-image');
+            
+            let currentIndex = 0;
+
+            function openLightbox(index) {
+                if (index < 0 || index >= fotos.length) return;
+                currentIndex = index;
+                const foto = fotos[currentIndex];
+                lightboxImg.src = foto.src;
+                lightboxCaption.textContent = foto.caption || '❤️';
+                lightbox.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeLightbox() {
+                lightbox.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            function nextImage() {
+                currentIndex = (currentIndex + 1) % fotos.length;
+                const foto = fotos[currentIndex];
+                lightboxImg.src = foto.src;
+                lightboxCaption.textContent = foto.caption || '❤️';
+            }
+
+            function prevImage() {
+                currentIndex = (currentIndex - 1 + fotos.length) % fotos.length;
+                const foto = fotos[currentIndex];
+                lightboxImg.src = foto.src;
+                lightboxCaption.textContent = foto.caption || '❤️';
+            }
+
+            // Adicionar evento de clique nas miniaturas
+            document.querySelectorAll('.gallery-item').forEach((item, idx) => {
+                item.addEventListener('click', () => openLightbox(idx));
+            });
+
+            // Botões
+            closeBtn.addEventListener('click', closeLightbox);
+            nextBtn.addEventListener('click', nextImage);
+            prevBtn.addEventListener('click', prevImage);
+
+            // Teclado
+            document.addEventListener('keydown', (e) => {
+                if (!lightbox.classList.contains('active')) return;
+                if (e.key === 'Escape') closeLightbox();
+                if (e.key === 'ArrowRight') nextImage();
+                if (e.key === 'ArrowLeft') prevImage();
+            });
+
+            // Fechar ao clicar fora da imagem (no fundo escuro)
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox) closeLightbox();
+            });
+        })();
+    </script>
+
+    <!-- Instruções:
+         1. Troque o nome "Ana Clara" no header pelo nome da sua amiga.
+         2. Substitua as imagens do array "fotos" pelos caminhos das fotos dela.
+            Você pode usar arquivos locais (ex: "fotos/amiga1.jpg") ou links.
+         3. Se quiser, edite as legendas curtas de cada foto (campo "caption").
+         4. A mensagem principal já está no card, com a formatação que você pediu.
+    -->
+</body>
+</html>
